@@ -6,9 +6,28 @@ InterSeek predicts whether two proteins interact from their amino-acid sequences
 It fine-tunes Meta's pretrained ESM-2 weights, updating every encoder layer and
 learning an interaction head.
 
-[35M model weights](https://huggingface.co/appliedCL/interseek-35m) are available with a matching inference package.
+Two completed 35M variants are available with matching inference packages:
+[B16-E3 (original)](https://huggingface.co/appliedCL/interseek-35m) and
+[B128-E10](https://huggingface.co/appliedCL/interseek-35m-b128-e10).
+Both use the same architecture and development data.
 
 ## 35M results
+
+| Variant | Effective batch | Completed epochs / updates | Selected update | Best validation AUROC |
+| --- | ---: | ---: | ---: | ---: |
+| B16-E3 (original) | 16 | 3 / 30,600 | 18,000 | 0.6532 |
+| B128-E10 | 128 | 10 / 12,750 | 6,375 (epoch 5) | 0.6543 |
+
+B128-E10 completed on 17 November 2026 using an H100 PCIe and BF16. The
+released weights are the validation-selected epoch-5 checkpoint. Its validation
+average precision is **0.6593** and MCC is **0.2262**. The final epoch's validation
+AUROC was 0.6476. These are single-seed development results; the small validation
+difference does not establish a generalisation improvement. Held-out human and
+yeast tests have **not yet been evaluated for B128-E10**.
+See the [B128-E10 report](docs/results-35m-b128-e10.md) and
+[exact records](results/esm2-35m-b128-e10/).
+
+The following final-test results belong to **B16-E3 only**:
 
 | Final test | Pairs | AUROC | Average precision | MCC |
 | --- | ---: | ---: | ---: | ---: |
@@ -53,14 +72,14 @@ pip install -e .
 interseek --help
 ```
 
-## Use the released 35M model
+## Use the released 35M models
 
-Download the weights and install the matching inference package:
+Download B128-E10 and install its matching inference package:
 
 ```bash
 pip install huggingface_hub
-hf download appliedCL/interseek-35m --local-dir data/models/interseek-35m
-cd data/models/interseek-35m
+hf download appliedCL/interseek-35m-b128-e10 --local-dir data/models/interseek-35m-b128-e10
+cd data/models/interseek-35m-b128-e10
 pip install -r requirements-inference.txt ./interseek-0.3.0-py3-none-any.whl
 python predict.py --data example_pairs.csv --predictions predictions.csv --device cpu
 ```
@@ -68,6 +87,9 @@ python predict.py --data example_pairs.csv --predictions predictions.csv --devic
 Use `--device cuda:0` on an NVIDIA GPU. Replace the example CSV with protein
 pairs containing `sequence_a` and `sequence_b` columns. The release includes
 inference weights; it does not include optimiser checkpoints for resuming training.
+
+For the original B16-E3 model, use repository `appliedCL/interseek-35m` and a
+separate download directory. Install the wheel supplied with that release.
 
 ## Prepare the data
 
@@ -106,8 +128,21 @@ pretraining limitations and requirements for comparing published results.
 
 ## Train on a GPU
 
+InterSeek 35M has two training configurations. Both use the same pretrained
+ESM-2 35M backbone, CLS interaction head and training objectives. Batch size
+means the effective number of protein pairs per optimiser update.
+
+| Variant | Effective batch | Epochs | Run directory | Status |
+| --- | ---: | ---: | --- | --- |
+| **35M B16-E3 (original)** | 16 (4 × 4 accumulation) | 3 | `runs/bernett-35m` | Completed; released weights and results above |
+| **35M B128-E10** | 128 (4 × 32 accumulation) | 10 | `runs/bernett-35m-b128-e10` | Completed; released epoch-5 weights; held-out tests pending |
+
+### Original: 35M B16-E3
+
+Train with the original run's batch and epoch settings:
+
 ```bash
-interseek train --data data/study/development.csv.gz --output runs/bernett-35m --device cuda:0
+interseek train --data data/study/development.csv.gz --output runs/bernett-35m --device cuda:0 --batch-size 4 --accumulation 4 --epochs 3
 ```
 
 The default model is `facebook/esm2_t12_35M_UR50D`. Weights download on the first
@@ -125,6 +160,22 @@ interseek train --data data/study/development.csv.gz --output runs/bernett-35m -
 
 Full checkpoints include model weights, optimiser state and training progress.
 Keep the source code and library versions unchanged when resuming.
+
+### New: 35M B128-E10
+
+Start a separate run from pretrained ESM-2 with an effective batch size of 128
+pairs (4 pairs per microbatch × 32 gradient accumulation steps) for 10 epochs:
+
+```bash
+interseek train --data data/study/development.csv.gz --output runs/bernett-35m-b128-e10 --device cuda:0 --batch-size 4 --accumulation 32 --epochs 10
+```
+
+Each variant keeps its own checkpoints and validation-selected model in its
+run directory. To resume the new variant, use:
+
+```bash
+interseek train --data data/study/development.csv.gz --output runs/bernett-35m-b128-e10 --device cuda:0 --resume
+```
 
 ## Check training performance
 
