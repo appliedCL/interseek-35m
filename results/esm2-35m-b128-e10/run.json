@@ -1,0 +1,117 @@
+{
+  "schema": "interseek-experiment-v1",
+  "model": "InterSeek 35M B128-E10",
+  "status": "complete",
+  "completed_utc": "2026-11-17T06:12:26.486244+00:00",
+  "training": {
+    "protocol": {
+      "config": {
+        "epochs": 10,
+        "seed": 17,
+        "batch_size": 4,
+        "accumulation": 32,
+        "encoder_lr": 2e-05,
+        "head_lr": 0.0001,
+        "weight_decay": 0.01,
+        "warmup_updates": 100,
+        "mlm_weight": 0.1,
+        "mask_probability": 0.15,
+        "max_tokens": 1024,
+        "max_views": 2,
+        "head": "cls",
+        "head_width": 128,
+        "dropout": 0.1,
+        "gradient_checkpointing": true,
+        "eval_every": 1000,
+        "checkpoint_every": 25,
+        "positive_weight": null
+      },
+      "training": "06420ac4ca2b498d39c5973edbba45f7d319a33f4dc6e5f5a44af36b5f42234c",
+      "validation": "42a5f624ff53cbd1f8063b3bb5e8b73f3568c636e9724878f4090abb1cbf07f7",
+      "initialization": {
+        "kind": "pretrained-esm2",
+        "source": "facebook/esm2_t12_35M_UR50D",
+        "revision": "6fbf070e65b0b7291e7bbcd451118c216cff79d8",
+        "config": {
+          "transformers_version": "5.12.1",
+          "architectures": [
+            "EsmForMaskedLM"
+          ],
+          "output_hidden_states": false,
+          "return_dict": true,
+          "dtype": "float32",
+          "chunk_size_feed_forward": 0,
+          "is_encoder_decoder": false,
+          "id2label": {
+            "0": "LABEL_0",
+            "1": "LABEL_1"
+          },
+          "label2id": {
+            "LABEL_0": 0,
+            "LABEL_1": 1
+          },
+          "problem_type": null,
+          "vocab_size": 33,
+          "mask_token_id": 32,
+          "pad_token_id": 1,
+          "hidden_size": 480,
+          "num_hidden_layers": 12,
+          "num_attention_heads": 20,
+          "intermediate_size": 1920,
+          "hidden_dropout_prob": 0.0,
+          "attention_probs_dropout_prob": 0.0,
+          "max_position_embeddings": 1026,
+          "rope_theta": 10000.0,
+          "initializer_range": 0.02,
+          "layer_norm_eps": 1e-05,
+          "position_embedding_type": "rotary",
+          "use_cache": true,
+          "emb_layer_norm_before": false,
+          "token_dropout": true,
+          "is_folding_model": false,
+          "esmfold_config": null,
+          "vocab_list": null,
+          "is_decoder": false,
+          "add_cross_attention": false,
+          "tie_word_embeddings": true,
+          "bos_token_id": null,
+          "eos_token_id": 2,
+          "_name_or_path": "facebook/esm2_t12_35M_UR50D",
+          "classifier_dropout": null,
+          "hidden_act": "gelu",
+          "model_type": "esm",
+          "output_attentions": false
+        },
+        "initial_weights_sha256": "68431062b2deb45f682f67a0d48ae873b5918ca40a1b3ae5b440ed00ed0c1730"
+      },
+      "source": "636b88894b767853c85d1b6ee16e917520cd3cfc52ec9c5d71b8d56d7cc08b63",
+      "task": "ppi",
+      "libraries": {
+        "torch": "2.8.0+cu128",
+        "transformers": "5.12.1"
+      }
+    },
+    "positive_weight": 1.0,
+    "training_pairs": 163192,
+    "validation_pairs": 59260,
+    "device": "cuda:0",
+    "precision": "bf16",
+    "total_updates": 12750,
+    "evidence": "Development validation; no final-test selection or guaranteed performance.",
+    "window_limit": "max_views bounds coverage; long pairs may have unobserved window combinations."
+  },
+  "hardware": "NVIDIA H100 PCIe",
+  "completed_updates": 12750,
+  "release_repository": "appliedCL/interseek-35m-b128-e10",
+  "release": {
+    "repository": "appliedCL/interseek-35m-b128-e10",
+    "url": "https://huggingface.co/appliedCL/interseek-35m-b128-e10",
+    "revision": "a690fed6e8b37b016360a873faf3698738362ed6",
+    "commit_url": "https://huggingface.co/appliedCL/interseek-35m-b128-e10/commit/a690fed6e8b37b016360a873faf3698738362ed6",
+    "public": true,
+    "selected_update": 6375,
+    "weights_sha256": "7e435e1e9d952160810c96a4c62fc987795ef5c3af06261db8890bedf02a4243",
+    "remote_files_verified": true,
+    "original_release_unchanged_revision": "b5a885c244ef6e087c37f36745cc5b25356a19dd"
+  }
+}
