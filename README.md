@@ -1,10 +1,10 @@
 # InterSeek
-### 10 Epoch
+### 10 epoch model
 <a href="https://huggingface.co/appliedCL/interseek">
   <img src="https://img.shields.io/badge/🤗%20Hugging%20Face-blue?label=Model" alt="Model on Hugging Face">
 </a>
 
-### 3 Epoch
+### 3 epoch model
 <a href="https://huggingface.co/appliedCL/interseek-35m">
   <img src="https://img.shields.io/badge/🤗%20Hugging%20Face-blue?label=Model" alt="Model on Hugging Face">
 </a>
